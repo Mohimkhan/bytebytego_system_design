@@ -55,54 +55,49 @@ export const usePortal = (domNode) => {
 };
 
 export const useInfiniteScrolling = (queryKey, queryFn, options = {}) => {
-    const { getNextPageParam } = options;
-  
-    const loaderRef = useRef(null);
-  
-    const { data, isSuccess, isLoading, isError, fetchNextPage, hasNextPage } =
-      useInfiniteQuery(queryKey, queryFn, {
-        getNextPageParam,
-      });
-  
-    useEffect(() => {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries[0].isIntersecting && hasNextPage) {
-            fetchNextPage();
-          }
-        },
-        { threshold: 1.0 }
-      );
-  
-      if (loaderRef.current) {
-        observer.observe(loaderRef.current);
-      }
-  
-      return () => {
-        if (loaderRef.current) {
-          observer.unobserve(loaderRef.current);
+  const { getNextPageParam } = options;
+
+  const loaderRef = useRef(null);
+
+  const { data, isSuccess, isLoading, isError, fetchNextPage, hasNextPage } =
+    useInfiniteQuery(queryKey, queryFn, {
+      getNextPageParam,
+    });
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage) {
+          fetchNextPage();
         }
-      };
-    }, [hasNextPage, fetchNextPage]);
-  
-    return {
-      data,
-      isSuccess,
-      isLoading,
-      isError,
-      hasNextPage,
-      loaderRef,
+      },
+      { threshold: 1.0 }
+    );
+
+    if (loaderRef.current) {
+      observer.observe(loaderRef.current);
+    }
+
+    return () => {
+      if (loaderRef.current) {
+        observer.unobserve(loaderRef.current);
+      }
     };
+  }, [hasNextPage, fetchNextPage]);
+
+  return {
+    data,
+    isSuccess,
+    isLoading,
+    isError,
+    hasNextPage,
+    loaderRef,
   };
+};
 
 export const useTheme = () => {
-  const getInitial = () => {
-    const stored = localStorage.getItem("bbg_theme");
-    if (stored) return stored;
-    return "dark"; // default to dark
-  };
-
-  const [theme, setTheme] = useState(getInitial);
+  const [localTheme, setLocalTheme] = useLocalStorage("bbg_theme", "dark");
+  const [theme, setTheme] = useState(localTheme);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -111,7 +106,7 @@ export const useTheme = () => {
     } else {
       root.classList.remove("dark");
     }
-    localStorage.setItem("bbg_theme", theme);
+    setLocalTheme(theme);
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
@@ -119,4 +114,4 @@ export const useTheme = () => {
   }, []);
 
   return { theme, toggleTheme };
-};
+};
