@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, useRef } from "react";
+import { useState, useEffect, useContext, useRef, useCallback } from "react";
 import { AuthContext } from "../contexts";
 import { createPortal } from "react-dom";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -94,3 +94,29 @@ export const useInfiniteScrolling = (queryKey, queryFn, options = {}) => {
       loaderRef,
     };
   };
+
+export const useTheme = () => {
+  const getInitial = () => {
+    const stored = localStorage.getItem("bbg_theme");
+    if (stored) return stored;
+    return "dark"; // default to dark
+  };
+
+  const [theme, setTheme] = useState(getInitial);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "dark") {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+    localStorage.setItem("bbg_theme", theme);
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  }, []);
+
+  return { theme, toggleTheme };
+};
