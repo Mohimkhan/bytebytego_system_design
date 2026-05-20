@@ -1,3 +1,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Dark mode: invert diagram images so white backgrounds become dark */
+.dark .diagram-img {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Smooth color transitions everywhere */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color;
+  transition-duration: 200ms;
+  transition-timing-function: ease;
+}
